@@ -1,0 +1,53 @@
+import numpy as np
+
+def mu(v, u): return np.dot(v,u)/(np.dot(u, u))
+
+def GSO(vectors):
+    v, u, w = vectors
+    v_s = v
+    u_s = u - mu(u, v_s)*v_s
+    w_s = w - mu(w, u_s)*u_s - mu(w, v_s)*v_s
+    return [v_s, u_s, w_s]
+
+def size_condition(v, u):
+    if abs(mu(v, u)) <= 0.5:
+        return True
+    else:
+        return False
+
+def Lovasz_condition(v, u):
+    if np.dot(v, v) >= ((3/4 - mu(v, u))**2) * (np.dot(u,u)):
+        return True
+    else:
+        return False
+
+# Умову Ловаша ми первіряємо тільки для векторів з GSO з індексами k та k-1,
+# але тут вона написана в загальному
+
+def LLL(v):
+    k=1
+    v_star = GSO(v)
+    while k<=2:
+        for j in range(k-1, -1, -1):
+            if not size_condition(v[k], v[j]):
+                v[k] = v[k] - round(mu(v[k], v[j]))*v[j]
+                v_star = GSO(v)
+        if Lovasz_condition(v_star[k], v_star[k-1]):
+            k = k + 1
+        else:
+            v[k], v[k-1] = v[k -1], v[k]
+            v_star = GSO(v)
+            k = max(k-1, 0)
+    return v
+
+B = np.array([
+        [13, 25, 37],
+        [41, 73, 101],
+        [59, 107, 152]
+])
+
+b = np.array([[B[0,0], B[1, 0], B[2,0]], [B[0,1], B[1,1], B[2,1]], [B[0,2], B[1,2], B[2,2]]])
+
+
+
+
