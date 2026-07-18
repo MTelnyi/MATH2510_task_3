@@ -22,10 +22,17 @@ def Lovasz_condition(v, u):
     else:
         return False
 
-# Умову Ловаша ми первіряємо тільки для векторів з GSO з індексами k та k-1,
-# але тут вона написана в загальному
+def LLL(V):
+    cols = []
 
-def LLL(v):
+    for j in range(V.shape[1]):
+        col = []
+        for i in range(V.shape[0]):
+            col.append(V[i, j])
+        cols.append(col)
+
+    v = np.array(cols)
+
     k=1
     v_star = GSO(v)
     while k<=2:
@@ -46,13 +53,14 @@ def LLL(v):
         else:
 
             print(f"Lovasz condition not verified, swapping vectors {k} and {k-1}")
-            if k>2:
+            if k>=2:
                 print(f"k value changed from {k} to {max(k - 1, 1)}")
+            print("-" * 40)
 
             v[[k-1, k]] = v[[k, k-1]]
             v_star = GSO(v)
             k = max(k-1, 1)
-    return v
+    return v.T
 
 B = np.array([
         [13, 25, 37],
@@ -62,7 +70,7 @@ B = np.array([
 
 b = np.array([[B[0,0], B[1, 0], B[2,0]], [B[0,1], B[1,1], B[2,1]], [B[0,2], B[1,2], B[2,2]]])
 
-print(LLL(b))
+print(LLL(B))
 
 
 
