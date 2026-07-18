@@ -1,5 +1,17 @@
 import numpy as np
 
+def unpack(V):
+    cols = []
+
+    for j in range(V.shape[1]):
+        col = []
+        for i in range(V.shape[0]):
+            col.append(V[i, j])
+        cols.append(col)
+
+    v = np.array(cols)
+    return v
+
 def mu(v, u):
     return np.dot(v,u)/(np.dot(u, u))
 
@@ -16,22 +28,15 @@ def size_condition(v, u):
     else:
         return False
 
-def Lovasz_condition(v, u):
-    if np.dot(v, v) >= ((3/4 - mu(v, u))**2) * (np.dot(u,u)):
+def Lovasz_condition(v, u, d=3/4):
+    if np.dot(v, v) >= ((d - mu(v, u))**2) * (np.dot(u,u)):
         return True
     else:
         return False
 
-def LLL(V):
-    cols = []
+def LLL(V, d=3/4):
 
-    for j in range(V.shape[1]):
-        col = []
-        for i in range(V.shape[0]):
-            col.append(V[i, j])
-        cols.append(col)
-
-    v = np.array(cols)
+    v = unpack(V)
 
     k=1
     v_star = GSO(v)
@@ -39,28 +44,42 @@ def LLL(V):
         for j in range(k-1, -1, -1):
             if not size_condition(v[k], v[j]):
 
-                print(f"{k, j} size condition not verified")
-                print(f"{v[k]} -> {v[k] - round(mu(v[k], v[j]))*v[j]}")
+                # print(f"{k, j} size condition not verified")
+                # print(f"{v[k]} -> {v[k] - round(mu(v[k], v[j]))*v[j]}")
 
                 v[k] = v[k] - round(mu(v[k], v[j]))*v[j]
                 v_star = GSO(v)
-        if Lovasz_condition(v_star[k], v_star[k-1]):
+        if Lovasz_condition(v_star[k], v_star[k-1], d):
 
-            print(f"Lovasz condition verified, k increased from {k} to {k+1}")
-            print("-" * 40)
+            # print(f"Lovasz condition verified, k increased from {k} to {k+1}")
+            # print("-" * 40)
 
             k = k + 1
         else:
 
-            print(f"Lovasz condition not verified, swapping vectors {k} and {k-1}")
-            if k>=2:
-                print(f"k value changed from {k} to {max(k - 1, 1)}")
-            print("-" * 40)
+            # print(f"Lovasz condition not verified, swapping vectors {k} and {k-1}")
+            # if k>=2:
+            #     print(f"k value changed from {k} to {max(k - 1, 1)}")
+            # print("-" * 40)
 
             v[[k-1, k]] = v[[k, k-1]]
             v_star = GSO(v)
             k = max(k-1, 1)
     return v.T
+
+def Babai(V, t):
+
+    v = unpack(V)
+    a= []
+
+
+    for i in range(0, t.size):
+        a.append(round(np.linalg.solve(V, t)[i]))
+    a = np.array(a)
+
+    w = sum(a[j] * v[j] for j in range(0, t.size))
+    return w
+
 
 B = np.array([
         [13, 25, 37],
@@ -68,9 +87,14 @@ B = np.array([
         [59, 107, 152]
 ])
 
-b = np.array([[B[0,0], B[1, 0], B[2,0]], [B[0,1], B[1,1], B[2,1]], [B[0,2], B[1,2], B[2,2]]])
+t = np.array([
+    1000,
+    500,
+    200
+])
 
-print(LLL(B))
+
+
 
 
 
