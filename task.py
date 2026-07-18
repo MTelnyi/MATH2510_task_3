@@ -1,6 +1,7 @@
 import numpy as np
 
-def mu(v, u): return np.dot(v,u)/(np.dot(u, u))
+def mu(v, u):
+    return np.dot(v,u)/(np.dot(u, u))
 
 def GSO(vectors):
     v, u, w = vectors
@@ -30,14 +31,18 @@ def LLL(v):
     while k<=2:
         for j in range(k-1, -1, -1):
             if not size_condition(v[k], v[j]):
+                print(f"{k, j} size condition being checked")
                 v[k] = v[k] - round(mu(v[k], v[j]))*v[j]
                 v_star = GSO(v)
+                print(f"{k, j} size condition checked")
         if Lovasz_condition(v_star[k], v_star[k-1]):
+            print(f"Lovasz condition verified, k increased from {k} to {k+1}")
             k = k + 1
         else:
-            v[k], v[k-1] = v[k -1], v[k]
+            print(f"Lovasz condition not verified, swapping vectors")
+            v[[k-1, k]] = v[[k, k-1]]
             v_star = GSO(v)
-            k = max(k-1, 0)
+            k = max(k-1, 1)
     return v
 
 B = np.array([
@@ -47,6 +52,9 @@ B = np.array([
 ])
 
 b = np.array([[B[0,0], B[1, 0], B[2,0]], [B[0,1], B[1,1], B[2,1]], [B[0,2], B[1,2], B[2,2]]])
+
+print(LLL(b))
+
 
 
 
