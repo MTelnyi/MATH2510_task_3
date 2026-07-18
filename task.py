@@ -31,15 +31,24 @@ def LLL(v):
     while k<=2:
         for j in range(k-1, -1, -1):
             if not size_condition(v[k], v[j]):
-                print(f"{k, j} size condition being checked")
+
+                print(f"{k, j} size condition not verified")
+                print(f"{v[k]} -> {v[k] - round(mu(v[k], v[j]))*v[j]}")
+
                 v[k] = v[k] - round(mu(v[k], v[j]))*v[j]
                 v_star = GSO(v)
-                print(f"{k, j} size condition checked")
         if Lovasz_condition(v_star[k], v_star[k-1]):
+
             print(f"Lovasz condition verified, k increased from {k} to {k+1}")
+            print("-" * 40)
+
             k = k + 1
         else:
-            print(f"Lovasz condition not verified, swapping vectors")
+
+            print(f"Lovasz condition not verified, swapping vectors {k} and {k-1}")
+            if k>2:
+                print(f"k value changed from {k} to {max(k - 1, 1)}")
+
             v[[k-1, k]] = v[[k, k-1]]
             v_star = GSO(v)
             k = max(k-1, 1)
