@@ -72,7 +72,6 @@ def Babai(V, t):
     v = unpack(V)
     a= []
 
-
     for i in range(0, t.size):
         a.append(round(np.linalg.solve(V, t)[i]))
     a = np.array(a)
